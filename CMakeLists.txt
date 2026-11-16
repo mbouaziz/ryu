@@ -96,6 +96,10 @@ if (RYU_BUILD_TESTS)
         add_test(NAME ${test} COMMAND ${test})
     endforeach()
 
+    add_executable(roundtrip_test ryu/tests/roundtrip_test.cc)
+    target_link_libraries(roundtrip_test PRIVATE ryu ryu_parse gtest_main)
+    add_test(NAME roundtrip_test COMMAND roundtrip_test)
+
     if (RYU_GENERIC_128_AVAILABLE)
         add_executable(generic_128_test ryu/tests/generic_128_test.cc)
         target_link_libraries(generic_128_test PRIVATE generic_128 gtest_main)

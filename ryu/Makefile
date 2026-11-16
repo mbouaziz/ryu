@@ -34,7 +34,7 @@ uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/lib/$(ALIB)
 	rm -f $(DESTDIR)$(PREFIX)/include/ryu.h $(DESTDIR)$(PREFIX)/include/ryu_parse.h $(DESTDIR)$(PREFIX)/include/ryu_generic_128.h
 
-TESTSRC=tests/common_test.cc tests/d2fixed_test.cc tests/d2s_intrinsics_test.cc tests/d2s_table_test.cc tests/d2s_test.cc tests/f2s_test.cc tests/generic_128_test.cc tests/api_bounds_test.cc tests/s2d_test.cc tests/s2f_test.cc
+TESTSRC=tests/common_test.cc tests/d2fixed_test.cc tests/d2s_intrinsics_test.cc tests/d2s_table_test.cc tests/d2s_test.cc tests/f2s_test.cc tests/generic_128_test.cc tests/api_bounds_test.cc tests/s2d_test.cc tests/s2f_test.cc tests/roundtrip_test.cc
 
 TESTS = $(TESTSRC:.cc=.test)
 
