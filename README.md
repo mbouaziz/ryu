@@ -211,6 +211,16 @@ defined in `ryu/ryu.h`. The non-buffered `d2s()`, `f2s()`, `d2fixed()`, and
 `d2exp()` functions allocate a buffer of the appropriate size, return it
 (caller frees with `free()`), and return NULL on allocation failure.
 
+### Building and testing with CMake
+Alternatively, use CMake (3.10 or later):
+```
+$ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+$ cmake --build build
+$ ctest --test-dir build --output-on-failure
+```
+This builds the libraries and runs the C/C++ tests with CTest.
+Pass `-DRYU_BUILD_TESTS=OFF` to skip the tests.
+
 
 
 ## Ryu: Additional Notes
