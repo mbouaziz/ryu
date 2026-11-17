@@ -84,3 +84,12 @@ jobs:
           -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
         cmake --build build-asan --parallel
         ctest --test-dir build-asan --output-on-failure
+
+  clang-format:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install clang-format
+      run: pip install clang-format==18.1.8
+    - name: Check formatting
+      run: ./scripts/check-clang-format.sh
