@@ -22,6 +22,23 @@
 
 #define EXPECT_S2F(a, b) do { float value; EXPECT_EQ(SUCCESS, s2f(b, &value)); EXPECT_EQ(a, value); } while (0);
 
+TEST(S2fTest, BadInput) {
+  float value;
+  EXPECT_EQ(MALFORMED_INPUT, s2f("x", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("1..1", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("-", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f(".", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("-.", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("e5", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("1e", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("1e+", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("1e-", &value));
+  EXPECT_EQ(INPUT_TOO_SHORT, s2f("", &value));
+  EXPECT_EQ(INPUT_TOO_SHORT, s2f_n("1", -1, &value));
+  EXPECT_EQ(INPUT_TOO_LONG, s2f("1234567890", &value));
+  EXPECT_EQ(INPUT_TOO_LONG, s2f("1e12345", &value));
+}
+
 TEST(S2fTest, Basic) {
   EXPECT_S2F(0.0f, "0");
   EXPECT_S2F(-0.0f, "-0");

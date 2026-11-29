@@ -30,7 +30,15 @@ TEST(S2dTest, BadInput) {
   EXPECT_EQ(MALFORMED_INPUT, s2d("1..1", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("1ee1", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("1e.1", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("-", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d(".", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("-.", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("e5", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("1e", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("1e+", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("1e-", &value));
   EXPECT_EQ(INPUT_TOO_SHORT, s2d("", &value));
+  EXPECT_EQ(INPUT_TOO_SHORT, s2d_n("1", -1, &value));
   EXPECT_EQ(INPUT_TOO_LONG, s2d("123456789012345678", &value));
   EXPECT_EQ(INPUT_TOO_LONG, s2d("1e12345", &value));
 }
