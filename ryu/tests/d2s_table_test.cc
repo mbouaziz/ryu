@@ -25,7 +25,7 @@
 #include "ryu/d2s_full_table.h"
 
 TEST(D2sTableTest, double_computePow5) {
-  for (int i = 0; i < 326; i++) {
+  for (int i = 0; i < DOUBLE_POW5_TABLE_SIZE; i++) {
     uint64_t m[2];
     double_computePow5(i, m);
     EXPECT_EQ(m[0], DOUBLE_POW5_SPLIT[i][0]);
@@ -34,7 +34,7 @@ TEST(D2sTableTest, double_computePow5) {
 }
 
 TEST(D2sTableTest, double_computeInvPow5) {
-  for (int i = 0; i < 292; i++) {
+  for (int i = 0; i < DOUBLE_POW5_INV_TABLE_SIZE; i++) {
     uint64_t m[2];
     double_computeInvPow5(i, m);
     EXPECT_EQ(m[0], DOUBLE_POW5_INV_SPLIT[i][0]);
