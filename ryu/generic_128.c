@@ -21,6 +21,7 @@
 #include "ryu/ryu_generic_128.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -66,8 +67,13 @@ struct floating_decimal_128 double_to_fd128(double d) {
 
 #define LONG_DOUBLE_MANTISSA_BITS 64
 #define LONG_DOUBLE_EXPONENT_BITS 15
+#define BINARY128_MANTISSA_BITS 112
+#define BINARY128_EXPONENT_BITS 15
 
 struct floating_decimal_128 long_double_to_fd128(long double d) {
+#if LDBL_MANT_DIG == 53 && LDBL_MAX_EXP == 1024
+  return double_to_fd128((double) d);
+#elif LDBL_MANT_DIG == 64 && LDBL_MAX_EXP == 16384
   uint128_t bits = 0;
   memcpy(&bits, &d, sizeof(long double));
 #ifdef RYU_DEBUG
@@ -78,6 +84,13 @@ struct floating_decimal_128 long_double_to_fd128(long double d) {
   bits &= (ONE << 80) - 1;
 #endif
   return generic_binary_to_decimal(bits, LONG_DOUBLE_MANTISSA_BITS, LONG_DOUBLE_EXPONENT_BITS, true);
+#elif LDBL_MANT_DIG == 113 && LDBL_MAX_EXP == 16384
+  uint128_t bits = 0;
+  memcpy(&bits, &d, sizeof(long double));
+  return generic_binary_to_decimal(bits, BINARY128_MANTISSA_BITS, BINARY128_EXPONENT_BITS, false);
+#else
+#error "Unsupported long double format"
+#endif
 }
 
 struct floating_decimal_128 generic_binary_to_decimal(

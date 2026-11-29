@@ -15,6 +15,7 @@
 // is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
 // KIND, either express or implied.
 
+#include <float.h>
 #include <math.h>
 
 #include "ryu/ryu_generic_128.h"
@@ -323,10 +324,6 @@ static char* l2s(long double d) {
 #define ASSERT_L2S(a, b) { char* result = l2s(b); ASSERT_STREQ(a, result); free(result); } while (0);
 
 TEST(Generic128Test, long_double_to_fd128) {
-  if (sizeof(long double) != 10) {
-    // We're on an old version of gtest. Upgrade?
-    return;
-  }
   ASSERT_L2S("0E0", 0.0);
   ASSERT_L2S("-0E0", -0.0);
   ASSERT_L2S("1E0", 1.0);
@@ -336,7 +333,11 @@ TEST(Generic128Test, long_double_to_fd128) {
   ASSERT_L2S("-Infinity", -INFINITY);
 
   ASSERT_L2S("2.2250738585072014E-308", 2.2250738585072014E-308L);
+#if LDBL_MANT_DIG == 53
+  ASSERT_L2S("2.9802322387695312E-8", 2.98023223876953125E-8L);
+#else
   ASSERT_L2S("2.98023223876953125E-8", 2.98023223876953125E-8L);
+#endif
   ASSERT_L2S("-2.109808898695963E16", -2.109808898695963E16L);
   ASSERT_L2S("4.940656E-318", 4.940656E-318L);
   ASSERT_L2S("1.18575755E-316", 1.18575755E-316L);
@@ -348,10 +349,7 @@ TEST(Generic128Test, long_double_to_fd128) {
 }
 
 TEST(Generic128Test, regression_test_long_double) {
-  if (sizeof(long double) != 10) {
-    // We're on an old version of gtest. Upgrade?
-    return;
-  }
+#if LDBL_MANT_DIG == 64 && LDBL_MAX_EXP == 16384
   // The binary 80-bit representation of this number has a mantissa that is a
   // one followed by zeros. This is a special case, because the next lower
   // number is closer to X than the next higher number, so it is possible that
@@ -365,4 +363,5 @@ TEST(Generic128Test, regression_test_long_double) {
   // decimal representations.
   ASSERT_L2S("1.1016939579349708003E-4927", nextafterl(l, INFINITY));
   ASSERT_L2S("1.1016939579349708001E-4927", nextafterl(l, -INFINITY));
+#endif
 }
