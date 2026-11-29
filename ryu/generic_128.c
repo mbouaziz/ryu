@@ -142,7 +142,7 @@ struct floating_decimal_128 generic_binary_to_decimal(
   // Implicit bool -> int conversion. True is 1, false is 0.
   const uint32_t mmShift =
       (ieeeMantissa != (explicitLeadingBit ? ONE << (mantissaBits - 1) : 0))
-      || (ieeeExponent == 0);
+      || (ieeeExponent <= 1);
 
   // Step 3: Convert to a decimal power base using 128-bit arithmetic.
   uint128_t vr, vp, vm;
@@ -169,7 +169,7 @@ struct floating_decimal_128 generic_binary_to_decimal(
     if (q <= 55) {
       // Only one of mp, mv, and mm can be a multiple of 5, if any.
       if (mv % 5 == 0) {
-        vrIsTrailingZeros = multipleOfPowerOf5(mv, q - 1);
+        vrIsTrailingZeros = multipleOfPowerOf5(mv, q);
       } else if (acceptBounds) {
         // Same as min(e2 + (~mm & 1), pow5Factor(mm)) >= q
         // <=> e2 + (~mm & 1) >= q && pow5Factor(mm) >= q
