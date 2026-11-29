@@ -237,6 +237,8 @@ TEST(Generic128Test, float_to_fd128) {
   ASSERT_F2S("1.234567E0", 1.234567f);
   ASSERT_F2S("1.2345678E0", 1.2345678f);
   ASSERT_F2S("1.23456735E-36", 1.23456735E-36f);
+  ASSERT_F2S("3.4359747E10", 3.4359747E10f);
+  ASSERT_F2S("4.4021187E12", 4.4021187E12f);
 }
 
 TEST(Generic128Test, direct_double_to_fd128) {
@@ -310,6 +312,18 @@ TEST(Generic128Test, double_to_fd128) {
   ASSERT_D2S("4.294967296E0", 4.294967296); // 2^32
   ASSERT_D2S("4.294967297E0", 4.294967297); // 2^32 + 1
   ASSERT_D2S("4.294967298E0", 4.294967298); // 2^32 + 2
+
+  ASSERT_D2S("2.3611832414352835E21", 2.3611832414352835E21);
+  ASSERT_D2S("2.4178516392736195E24", 2.4178516392736195E24);
+  ASSERT_D2S("1.9342813114725827E25", 1.9342813114725827E25);
+}
+
+TEST(Generic128Test, min_normal_mm_shift) {
+  char buffer[60];
+  const struct floating_decimal_128 v = generic_binary_to_decimal(((uint128_t) 1) << 4, 4, 5, false);
+  const int index = generic_to_chars(v, buffer);
+  buffer[index] = '\0';
+  ASSERT_STREQ("6E-5", buffer);
 }
 
 static char* l2s(long double d) {
