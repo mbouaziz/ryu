@@ -63,7 +63,7 @@ static inline float int32Bits2Float(uint32_t bits) {
 }
 
 enum Status s2f_n(const char * buffer, const int len, float * result) {
-  if (len == 0) {
+  if (len <= 0) {
     return INPUT_TOO_SHORT;
   }
   int m10digits = 0;
@@ -74,6 +74,7 @@ enum Status s2f_n(const char * buffer, const int len, float * result) {
   int32_t e10 = 0;
   bool signedM = false;
   bool signedE = false;
+  bool hasMantissaDigit = false;
   int i = 0;
   if (buffer[i] == '-') {
     signedM = true;
@@ -91,6 +92,7 @@ enum Status s2f_n(const char * buffer, const int len, float * result) {
     if ((c < '0') || (c > '9')) {
       break;
     }
+    hasMantissaDigit = true;
     if (m10digits >= 9) {
       return INPUT_TOO_LONG;
     }
@@ -99,12 +101,18 @@ enum Status s2f_n(const char * buffer, const int len, float * result) {
       m10digits++;
     }
   }
+  if (!hasMantissaDigit) {
+    return MALFORMED_INPUT;
+  }
   if (i < len && ((buffer[i] == 'e') || (buffer[i] == 'E'))) {
     eIndex = i;
     i++;
     if (i < len && ((buffer[i] == '-') || (buffer[i] == '+'))) {
       signedE = buffer[i] == '-';
       i++;
+    }
+    if (i == len) {
+      return MALFORMED_INPUT;
     }
     for (; i < len; i++) {
       char c = buffer[i];
