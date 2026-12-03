@@ -52,7 +52,7 @@ TEST(RoundTripTest, D2sStrtod) {
       continue;
     }
     char* s = d2s(f);
-    ASSERT_NE(nullptr, s);
+    ASSERT_NE(static_cast<char*>(nullptr), s);
     char* end = nullptr;
     const double g = strtod(s, &end);
     ASSERT_EQ(s + strlen(s), end);
@@ -97,7 +97,7 @@ TEST(RoundTripTest, F2sStrtof) {
       continue;
     }
     char* s = f2s(f);
-    ASSERT_NE(nullptr, s);
+    ASSERT_NE(static_cast<char*>(nullptr), s);
     char* end = nullptr;
     const float g = strtof(s, &end);
     ASSERT_EQ(s + strlen(s), end);
