@@ -2,6 +2,7 @@
 // must never write more than the corresponding RYU_*_BUFFER_SIZE bytes, and
 // the malloc-based functions must allocate enough memory for any precision.
 
+#include <limits.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -183,6 +184,19 @@ TEST(ApiBoundsTest, MallocVariantsLargePrecision) {
   ASSERT_NE(static_cast<char*>(nullptr), fixedMax);
   EXPECT_EQ(309 + 1 + 100, strlen(fixedMax)); // 309 integer digits + '.' + 100 digits
   free(fixedMax);
+}
+
+TEST(ApiBoundsTest, MallocVariantsPrecisionOverflow) {
+  EXPECT_EQ(static_cast<char*>(nullptr), d2fixed(1.5, UINT32_MAX));
+  EXPECT_EQ(static_cast<char*>(nullptr), d2fixed(0.0, UINT32_MAX));
+  EXPECT_EQ(static_cast<char*>(nullptr), d2exp(1.5, UINT32_MAX));
+  EXPECT_EQ(static_cast<char*>(nullptr), d2exp(0.0, UINT32_MAX));
+#if INT_MAX < UINT32_MAX
+  EXPECT_EQ(static_cast<char*>(nullptr),
+            d2fixed(1.5, (uint32_t) (INT_MAX - RYU_D2FIXED_BASE_SIZE + 1)));
+  EXPECT_EQ(static_cast<char*>(nullptr),
+            d2exp(1.5, (uint32_t) (INT_MAX - RYU_D2EXP_BASE_SIZE + 1)));
+#endif
 }
 
 TEST(ApiBoundsTest, D2fixedMatchesSnprintf) {
