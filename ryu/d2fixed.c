@@ -26,6 +26,7 @@
 #include "ryu/ryu.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -555,8 +556,14 @@ void d2fixed_buffered(double d, uint32_t precision, char* result) {
 }
 
 char* d2fixed(double d, uint32_t precision) {
-  // Reject precisions for which the size computation would overflow size_t.
-  if ((size_t) precision > SIZE_MAX - RYU_D2FIXED_BASE_SIZE) {
+  // Reject precisions for which the output length would overflow int (returned
+  // by d2fixed_buffered_n) or the allocation size would overflow size_t.
+#if SIZE_MAX < INT_MAX
+  const size_t maxSize = SIZE_MAX;
+#else
+  const size_t maxSize = (size_t) INT_MAX;
+#endif
+  if ((size_t) precision > maxSize - RYU_D2FIXED_BASE_SIZE) {
     return NULL;
   }
   char* const buffer = (char*)malloc(RYU_D2FIXED_BUFFER_SIZE(precision));
@@ -819,8 +826,16 @@ void d2exp_buffered(double d, uint32_t precision, char* result) {
 }
 
 char* d2exp(double d, uint32_t precision) {
-  // Reject precisions for which the size computation would overflow size_t.
-  if ((size_t) precision > SIZE_MAX - RYU_D2EXP_BASE_SIZE) {
+  // Reject precisions for which ++precision in d2exp_buffered_n would wrap
+  // uint32_t, the output length would overflow int, or the allocation size
+  // would overflow size_t.
+#if SIZE_MAX < INT_MAX
+  const size_t maxSize = SIZE_MAX;
+#else
+  const size_t maxSize = (size_t) INT_MAX;
+#endif
+  if (precision == UINT32_MAX
+      || (size_t) precision > maxSize - RYU_D2EXP_BASE_SIZE) {
     return NULL;
   }
   char* const buffer = (char*)malloc(RYU_D2EXP_BUFFER_SIZE(precision));
