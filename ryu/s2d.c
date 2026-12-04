@@ -18,6 +18,7 @@
 #include "ryu/ryu_parse.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -280,5 +281,9 @@ enum Status s2d_n(const char* buffer, const int len, double* result) {
 }
 
 enum Status s2d(const char* buffer, double* result) {
-  return s2d_n(buffer, strlen(buffer), result);
+  const size_t len = strlen(buffer);
+  if (len > (size_t) INT_MAX) {
+    return INPUT_TOO_LONG;
+  }
+  return s2d_n(buffer, (int) len, result);
 }
