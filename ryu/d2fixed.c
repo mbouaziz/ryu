@@ -278,7 +278,7 @@ static inline void append_c_digits(const uint32_t count, uint32_t digits, char* 
 #endif
   // Copy pairs of digits from DIGIT_TABLE.
   uint32_t i = 0;
-  for (; i < count - 1; i += 2) {
+  for (; i + 1 < count; i += 2) {
     const uint32_t c = (digits % 100) << 1;
     digits /= 100;
     memcpy(result + count - i - 2, DIGIT_TABLE + c, 2);
@@ -493,11 +493,11 @@ int d2fixed_buffered_n(double d, uint32_t precision, char* result) {
           roundUp = lastDigit > 5;
         } else {
           // Is m * 10^(additionalDigits + 1) / 2^(-e2) integer?
-          const int32_t requiredTwos = -e2 - (int32_t) precision - 1;
+          const int64_t requiredTwos = (int64_t) (-e2) - (int64_t) precision - 1;
           const bool trailingZeros = requiredTwos <= 0 || (requiredTwos < 60 && multipleOfPowerOf2(m2, (uint32_t) requiredTwos));
           roundUp = trailingZeros ? 2 : 1;
 #ifdef RYU_DEBUG
-          printf("requiredTwos=%d\n", requiredTwos);
+          printf("requiredTwos=%" PRId64 "\n", requiredTwos);
           printf("trailingZeros=%s\n", trailingZeros ? "true" : "false");
 #endif
         }
@@ -741,16 +741,16 @@ int d2exp_buffered_n(double d, uint32_t precision, char* result) {
   } else {
     // Is m * 2^e2 * 10^(precision + 1 - exp) integer?
     // precision was already increased by 1, so we don't need to write + 1 here.
-    const int32_t rexp = (int32_t) precision - exp;
-    const int32_t requiredTwos = -e2 - rexp;
+    const int64_t rexp = (int64_t) precision - (int64_t) exp;
+    const int64_t requiredTwos = (int64_t) (-e2) - rexp;
     bool trailingZeros = requiredTwos <= 0 || (requiredTwos < 60 && multipleOfPowerOf2(m2, (uint32_t) requiredTwos));
     if (rexp < 0) {
-      const int32_t requiredFives = -rexp;
-      trailingZeros = trailingZeros && multipleOfPowerOf5(m2, (uint32_t) requiredFives);
+      const uint32_t requiredFives = (uint32_t) (-rexp);
+      trailingZeros = trailingZeros && multipleOfPowerOf5(m2, requiredFives);
     }
     roundUp = trailingZeros ? 2 : 1;
 #ifdef RYU_DEBUG
-    printf("requiredTwos=%d\n", requiredTwos);
+    printf("requiredTwos=%" PRId64 "\n", requiredTwos);
     printf("trailingZeros=%s\n", trailingZeros ? "true" : "false");
 #endif
   }
