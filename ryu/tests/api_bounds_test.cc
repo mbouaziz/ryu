@@ -53,17 +53,17 @@ TEST(ApiBoundsTest, D2sBufferSize) {
     delete[] buffer;
   }
   uint64_t state = 0x123456789abcdefull;
+  char* buffer = new char[RYU_D2S_BUFFER_SIZE + CANARY_SIZE];
+  memset(buffer + RYU_D2S_BUFFER_SIZE, CANARY, CANARY_SIZE);
   for (int i = 0; i < 1000000; ++i) {
     const double f = int64Bits2Double(nextRandom(&state));
-    char* buffer = new char[RYU_D2S_BUFFER_SIZE + CANARY_SIZE];
-    memset(buffer + RYU_D2S_BUFFER_SIZE, CANARY, CANARY_SIZE);
     const int len = d2s_buffered_n(f, buffer);
     EXPECT_LT((size_t) len, (size_t) RYU_D2S_BUFFER_SIZE);
     for (size_t k = 0; k < CANARY_SIZE; ++k) {
       EXPECT_EQ(CANARY, (unsigned char) buffer[RYU_D2S_BUFFER_SIZE + k]);
     }
-    delete[] buffer;
   }
+  delete[] buffer;
 }
 
 TEST(ApiBoundsTest, F2sBufferSize) {
@@ -83,17 +83,17 @@ TEST(ApiBoundsTest, F2sBufferSize) {
     delete[] buffer;
   }
   uint64_t state = 0xfedcba9876543210ull;
+  char* buffer = new char[RYU_F2S_BUFFER_SIZE + CANARY_SIZE];
+  memset(buffer + RYU_F2S_BUFFER_SIZE, CANARY, CANARY_SIZE);
   for (int i = 0; i < 1000000; ++i) {
     const float f = int32Bits2Float((uint32_t) nextRandom(&state));
-    char* buffer = new char[RYU_F2S_BUFFER_SIZE + CANARY_SIZE];
-    memset(buffer + RYU_F2S_BUFFER_SIZE, CANARY, CANARY_SIZE);
     const int len = f2s_buffered_n(f, buffer);
     EXPECT_LT((size_t) len, (size_t) RYU_F2S_BUFFER_SIZE);
     for (size_t k = 0; k < CANARY_SIZE; ++k) {
       EXPECT_EQ(CANARY, (unsigned char) buffer[RYU_F2S_BUFFER_SIZE + k]);
     }
-    delete[] buffer;
   }
+  delete[] buffer;
 }
 
 TEST(ApiBoundsTest, D2fixedBufferSize) {
