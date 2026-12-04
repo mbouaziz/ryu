@@ -69,7 +69,7 @@ TEST(RoundTripTest, D2sS2d) {
     if (!isfinite(f)) {
       continue;
     }
-    char buffer[25]; // max d2s output including NUL
+    char buffer[RYU_D2S_BUFFER_SIZE];
     const int len = d2s_buffered_n(f, buffer);
     buffer[len] = '\0';
     double g = 0.0;
@@ -114,7 +114,7 @@ TEST(RoundTripTest, F2sS2f) {
     if (!isfinite(f)) {
       continue;
     }
-    char buffer[16]; // max f2s output including NUL
+    char buffer[RYU_F2S_BUFFER_SIZE];
     const int len = f2s_buffered_n(f, buffer);
     buffer[len] = '\0';
     float g = 0.0f;
@@ -132,7 +132,7 @@ TEST(RoundTripTest, SmallIntegers) {
   for (int i = 0; i < 100000; ++i) {
     const uint64_t m = nextRandom(&state) % (1ull << 53);
     const double f = (double) m;
-    char buffer[25]; // max d2s output including NUL
+    char buffer[RYU_D2S_BUFFER_SIZE];
     const int len = d2s_buffered_n(f, buffer);
     buffer[len] = '\0';
     double g = 0.0;
