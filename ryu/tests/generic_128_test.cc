@@ -17,6 +17,7 @@
 
 #include <float.h>
 #include <math.h>
+#include <string>
 
 #include "ryu/ryu_generic_128.h"
 #include "ryu/generic_128.h"
@@ -86,8 +87,8 @@ TEST(Generic128Test, multipleOfPowerOf5) {
 }
 
 TEST(Generic128Test, multipleOfPowerOf2) {
-  ASSERT_EQ(true, multipleOfPowerOf5(1, 0));
-  ASSERT_EQ(false, multipleOfPowerOf5(1, 1));
+  ASSERT_EQ(true, multipleOfPowerOf2(1, 0));
+  ASSERT_EQ(false, multipleOfPowerOf2(1, 1));
   ASSERT_EQ(true, multipleOfPowerOf2(2, 1));
   ASSERT_EQ(true, multipleOfPowerOf2(4, 2));
   ASSERT_EQ(true, multipleOfPowerOf2(8, 2));
@@ -395,4 +396,25 @@ TEST(Generic128Test, regression_test_long_double) {
   ASSERT_L2S("1.1016939579349708003E-4927", nextafterl(l, INFINITY));
   ASSERT_L2S("1.1016939579349708001E-4927", nextafterl(l, -INFINITY));
 #endif
+}
+
+TEST(Generic128Test, binary128) {
+  auto formatB128 = [](uint128_t bits) {
+    char buffer[60];
+    const struct floating_decimal_128 fd = generic_binary_to_decimal(bits, 112, 15, false);
+    const int n = generic_to_chars(fd, buffer);
+    buffer[n] = '\0';
+    return std::string(buffer);
+  };
+  const uint128_t one = 1;
+  ASSERT_EQ("0E0", formatB128(0));
+  ASSERT_EQ("-0E0", formatB128(one << 127));
+  ASSERT_EQ("6E-4966", formatB128(1));
+  ASSERT_EQ("3.362103143112093506262677817321752E-4932", formatB128((one << 112) - 1));
+  ASSERT_EQ("3.3621031431120935062626778173217526E-4932", formatB128(one << 112));
+  ASSERT_EQ("1E0", formatB128(((uint128_t) 16383) << 112));
+  ASSERT_EQ("1.189731495357231765085759326628007E4932", formatB128((((uint128_t) 0x7ffe) << 112) | ((one << 112) - 1)));
+  ASSERT_EQ("Infinity", formatB128(((uint128_t) 0x7fff) << 112));
+  ASSERT_EQ("-Infinity", formatB128(((uint128_t) 0xffff) << 112));
+  ASSERT_EQ("NaN", formatB128((((uint128_t) 0x7fff) << 112) | 1));
 }

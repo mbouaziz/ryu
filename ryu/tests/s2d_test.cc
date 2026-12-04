@@ -34,7 +34,6 @@ TEST(S2dTest, BadInput) {
   EXPECT_EQ(MALFORMED_INPUT, s2d("x", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("1..1", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("..", &value));
-  EXPECT_EQ(MALFORMED_INPUT, s2d("1..1", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("1ee1", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("1e.1", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("-", &value));
