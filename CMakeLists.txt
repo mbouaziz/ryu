@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(ryu VERSION 2.0 LANGUAGES C CXX)
+project(ryu VERSION 2.0 LANGUAGES C)
 include(GNUInstallDirs)
 
 # ryu library
@@ -47,7 +47,6 @@ install(TARGETS ryu_parse ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} LIBRARY DE
 install(FILES ryu/ryu_parse.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ryu)
 
 
-
 # generic_128
 # Only builds on GCC/Clang/Intel/IntelLLVM due to __uint128_t. No MSVC.
 if ("${CMAKE_C_COMPILER_ID}" MATCHES "Clang"
@@ -74,6 +73,7 @@ endif()
 # Tests, runnable with `ctest` after configuring with -DRYU_BUILD_TESTS=ON (default).
 option(RYU_BUILD_TESTS "Build the ryu tests" ON)
 if (RYU_BUILD_TESTS)
+    enable_language(CXX)
     enable_testing()
 
     add_library(gtest STATIC third_party/gtest/gtest-all.cc)
@@ -84,9 +84,15 @@ if (RYU_BUILD_TESTS)
     add_library(gtest_main STATIC third_party/gtest/gtest_main.cc)
     target_link_libraries(gtest_main PUBLIC gtest)
 
-    foreach(test common_test d2s_intrinsics_test d2s_table_test d2s_test f2s_test d2fixed_test)
+    foreach(test common_test d2s_intrinsics_test d2s_table_test d2s_test f2s_test d2fixed_test api_bounds_test)
         add_executable(${test} ryu/tests/${test}.cc)
         target_link_libraries(${test} PRIVATE ryu gtest_main)
+        add_test(NAME ${test} COMMAND ${test})
+    endforeach()
+
+    foreach(test s2d_test s2f_test)
+        add_executable(${test} ryu/tests/${test}.cc)
+        target_link_libraries(${test} PRIVATE ryu_parse gtest_main)
         add_test(NAME ${test} COMMAND ${test})
     endforeach()
 
