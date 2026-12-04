@@ -18,6 +18,7 @@
 #include "ryu/ryu_parse.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -62,8 +63,8 @@ static inline float int32Bits2Float(uint32_t bits) {
   return f;
 }
 
-enum Status s2f_n(const char * buffer, const int len, float * result) {
-  if (len == 0) {
+enum Status s2f_n(const char* buffer, const int len, float* result) {
+  if (len <= 0) {
     return INPUT_TOO_SHORT;
   }
   int m10digits = 0;
@@ -74,6 +75,7 @@ enum Status s2f_n(const char * buffer, const int len, float * result) {
   int32_t e10 = 0;
   bool signedM = false;
   bool signedE = false;
+  bool hasMantissaDigit = false;
   int i = 0;
   if (buffer[i] == '-') {
     signedM = true;
@@ -91,6 +93,7 @@ enum Status s2f_n(const char * buffer, const int len, float * result) {
     if ((c < '0') || (c > '9')) {
       break;
     }
+    hasMantissaDigit = true;
     if (m10digits >= 9) {
       return INPUT_TOO_LONG;
     }
@@ -99,12 +102,18 @@ enum Status s2f_n(const char * buffer, const int len, float * result) {
       m10digits++;
     }
   }
+  if (!hasMantissaDigit) {
+    return MALFORMED_INPUT;
+  }
   if (i < len && ((buffer[i] == 'e') || (buffer[i] == 'E'))) {
     eIndex = i;
     i++;
     if (i < len && ((buffer[i] == '-') || (buffer[i] == '+'))) {
       signedE = buffer[i] == '-';
       i++;
+    }
+    if (i == len) {
+      return MALFORMED_INPUT;
     }
     for (; i < len; i++) {
       char c = buffer[i];
@@ -134,7 +143,7 @@ enum Status s2f_n(const char * buffer, const int len, float * result) {
   }
 
 #ifdef RYU_DEBUG
-  printf("Input=%s\n", buffer);
+  printf("Input=%.*s\n", len, buffer);
   printf("m10digits = %d\n", m10digits);
   printf("e10digits = %d\n", e10digits);
   printf("m10 * 10^e10 = %u * 10^%d\n", m10, e10);
@@ -198,8 +207,7 @@ enum Status s2f_n(const char * buffer, const int len, float * result) {
     // If e2-e10 < 0, we have actually computed [m10 * 2^(e10 e2) / 5^(-e10)] above,
     // and we need to check whether 5^(-e10) divides (m10 * 2^(e10-e2)), which is the case iff
     // pow5(m10 * 2^(e10-e2)) = pow5(m10) >= -e10.
-    trailingZeros = (e2 < e10 || (e2 - e10 < 32 && multipleOfPowerOf2_32(m10, e2 - e10)))
-        && multipleOfPowerOf5_32(m10, -e10);
+    trailingZeros = (e2 < e10 || (e2 - e10 < 32 && multipleOfPowerOf2_32(m10, e2 - e10))) && multipleOfPowerOf5_32(m10, -e10);
   }
 
 #ifdef RYU_DEBUG
@@ -248,11 +256,15 @@ enum Status s2f_n(const char * buffer, const int len, float * result) {
     // Due to how the IEEE represents +/-Infinity, we don't need to check for overflow here.
     ieee_e2++;
   }
-  uint32_t ieee = (((((uint32_t) signedM) << FLOAT_EXPONENT_BITS) | (uint32_t)ieee_e2) << FLOAT_MANTISSA_BITS) | ieee_m2;
+  uint32_t ieee = (((((uint32_t) signedM) << FLOAT_EXPONENT_BITS) | (uint32_t) ieee_e2) << FLOAT_MANTISSA_BITS) | ieee_m2;
   *result = int32Bits2Float(ieee);
   return SUCCESS;
 }
 
-enum Status s2f(const char * buffer, float * result) {
-  return s2f_n(buffer, strlen(buffer), result);
+enum Status s2f(const char* buffer, float* result) {
+  const size_t len = strlen(buffer);
+  if (len > (size_t) INT_MAX) {
+    return INPUT_TOO_LONG;
+  }
+  return s2f_n(buffer, (int) len, result);
 }

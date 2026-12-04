@@ -21,6 +21,7 @@
 #include "ryu/ryu_generic_128.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -32,8 +33,10 @@
 #include <inttypes.h>
 #include <stdio.h>
 static char* s(uint128_t v) {
-  int len = decimalLength(v);
-  char* b = (char*) malloc((len + 1) * sizeof(char));
+  static char bufs[4][40];
+  static uint32_t slot = 0;
+  char* b = bufs[slot++ & 3];
+  int len = (int) decimalLength(v);
   for (int i = 0; i < len; i++) {
     const uint32_t c = (uint32_t) (v % 10);
     v /= 10;
@@ -66,8 +69,13 @@ struct floating_decimal_128 double_to_fd128(double d) {
 
 #define LONG_DOUBLE_MANTISSA_BITS 64
 #define LONG_DOUBLE_EXPONENT_BITS 15
+#define BINARY128_MANTISSA_BITS 112
+#define BINARY128_EXPONENT_BITS 15
 
 struct floating_decimal_128 long_double_to_fd128(long double d) {
+#if LDBL_MANT_DIG == 53 && LDBL_MAX_EXP == 1024
+  return double_to_fd128((double) d);
+#elif LDBL_MANT_DIG == 64 && LDBL_MAX_EXP == 16384
   uint128_t bits = 0;
   memcpy(&bits, &d, sizeof(long double));
 #ifdef RYU_DEBUG
@@ -78,6 +86,13 @@ struct floating_decimal_128 long_double_to_fd128(long double d) {
   bits &= (ONE << 80) - 1;
 #endif
   return generic_binary_to_decimal(bits, LONG_DOUBLE_MANTISSA_BITS, LONG_DOUBLE_EXPONENT_BITS, true);
+#elif LDBL_MANT_DIG == 113 && LDBL_MAX_EXP == 16384
+  uint128_t bits = 0;
+  memcpy(&bits, &d, sizeof(long double));
+  return generic_binary_to_decimal(bits, BINARY128_MANTISSA_BITS, BINARY128_EXPONENT_BITS, false);
+#else
+#error "Unsupported long double format"
+#endif
 }
 
 struct floating_decimal_128 generic_binary_to_decimal(
@@ -141,8 +156,7 @@ struct floating_decimal_128 generic_binary_to_decimal(
   const uint128_t mv = 4 * m2;
   // Implicit bool -> int conversion. True is 1, false is 0.
   const uint32_t mmShift =
-      (ieeeMantissa != (explicitLeadingBit ? ONE << (mantissaBits - 1) : 0))
-      || (ieeeExponent == 0);
+      (ieeeMantissa != (explicitLeadingBit ? ONE << (mantissaBits - 1) : 0)) || (ieeeExponent <= 1);
 
   // Step 3: Convert to a decimal power base using 128-bit arithmetic.
   uint128_t vr, vp, vm;
@@ -169,7 +183,7 @@ struct floating_decimal_128 generic_binary_to_decimal(
     if (q <= 55) {
       // Only one of mp, mv, and mm can be a multiple of 5, if any.
       if (mv % 5 == 0) {
-        vrIsTrailingZeros = multipleOfPowerOf5(mv, q - 1);
+        vrIsTrailingZeros = multipleOfPowerOf5(mv, q);
       } else if (acceptBounds) {
         // Same as min(e2 + (~mm & 1), pow5Factor(mm)) >= q
         // <=> e2 + (~mm & 1) >= q && pow5Factor(mm) >= q
@@ -209,12 +223,12 @@ struct floating_decimal_128 generic_binary_to_decimal(
         --vp;
       }
     } else if (q < 127) { // TODO(ulfjack): Use a tighter bound here.
-      // We need to compute min(ntz(mv), pow5Factor(mv) - e2) >= q-1
-      // <=> ntz(mv) >= q-1  &&  pow5Factor(mv) - e2 >= q-1
-      // <=> ntz(mv) >= q-1    (e2 is negative and -e2 >= q)
-      // <=> (mv & ((1 << (q-1)) - 1)) == 0
+      // We need to compute min(ntz(mv), pow5Factor(mv) - e2) >= q
+      // <=> ntz(mv) >= q  &&  pow5Factor(mv) - e2 >= q
+      // <=> ntz(mv) >= q    (e2 is negative and -e2 >= q)
+      // <=> (mv & ((1 << q) - 1)) == 0
       // We also need to make sure that the left shift does not overflow.
-      vrIsTrailingZeros = multipleOfPowerOf2(mv, q - 1);
+      vrIsTrailingZeros = multipleOfPowerOf2(mv, q);
 #ifdef RYU_DEBUG
       printf("vr is trailing zeros=%s\n", vrIsTrailingZeros ? "true" : "false");
 #endif
@@ -265,7 +279,7 @@ struct floating_decimal_128 generic_binary_to_decimal(
   }
   // We need to take vr+1 if vr is outside bounds or we need to round up.
   output = vr +
-      ((vr == vm && (!acceptBounds || !vmIsTrailingZeros)) || (lastRemovedDigit >= 5));
+           ((vr == vm && (!acceptBounds || !vmIsTrailingZeros)) || (lastRemovedDigit >= 5));
   const int32_t exp = e10 + removed;
 
 #ifdef RYU_DEBUG
@@ -281,7 +295,7 @@ struct floating_decimal_128 generic_binary_to_decimal(
   return fd;
 }
 
-static inline int copy_special_str(char * const result, const struct floating_decimal_128 fd) {
+static inline int copy_special_str(char* const result, const struct floating_decimal_128 fd) {
   if (fd.mantissa) {
     memcpy(result, "NaN", 3);
     return 3;
@@ -310,7 +324,7 @@ int generic_to_chars(const struct floating_decimal_128 v, char* const result) {
 #ifdef RYU_DEBUG
   printf("DIGITS=%s\n", s(v.mantissa));
   printf("OLEN=%u\n", olength);
-  printf("EXP=%u\n", v.exponent + olength);
+  printf("EXP=%d\n", v.exponent + (int32_t) olength);
 #endif
 
   for (uint32_t i = 0; i < olength - 1; ++i) {

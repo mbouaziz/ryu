@@ -15,12 +15,35 @@
 // is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
 // KIND, either express or implied.
 
+#include <float.h>
 #include <math.h>
 
 #include "ryu/ryu_parse.h"
 #include "third_party/gtest/gtest.h"
 
-#define EXPECT_S2F(a, b) do { float value; EXPECT_EQ(SUCCESS, s2f(b, &value)); EXPECT_EQ(a, value); } while (0);
+#define EXPECT_S2F(a, b)                \
+  do {                                  \
+    float value;                        \
+    EXPECT_EQ(SUCCESS, s2f(b, &value)); \
+    EXPECT_EQ(a, value);                \
+  } while (0);
+
+TEST(S2fTest, BadInput) {
+  float value;
+  EXPECT_EQ(MALFORMED_INPUT, s2f("x", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("1..1", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("-", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f(".", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("-.", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("e5", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("1e", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("1e+", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2f("1e-", &value));
+  EXPECT_EQ(INPUT_TOO_SHORT, s2f("", &value));
+  EXPECT_EQ(INPUT_TOO_SHORT, s2f_n("1", -1, &value));
+  EXPECT_EQ(INPUT_TOO_LONG, s2f("1234567890", &value));
+  EXPECT_EQ(INPUT_TOO_LONG, s2f("1e12345", &value));
+}
 
 TEST(S2fTest, Basic) {
   EXPECT_S2F(0.0f, "0");
@@ -52,4 +75,11 @@ TEST(S2fTest, TrailingZeros) {
   EXPECT_S2F(26843550.0f, "26843549.5");
   EXPECT_S2F(50000004.0f, "50000002.5");
   EXPECT_S2F(99999992.0f, "99999989.5");
+}
+
+TEST(S2fTest, NonNulTerminated) {
+  const char buf[3] = {'1', '.', '5'};
+  float value = 0.0f;
+  EXPECT_EQ(SUCCESS, s2f_n(buf, 3, &value));
+  EXPECT_EQ(1.5f, value);
 }

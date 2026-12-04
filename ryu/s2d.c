@@ -18,6 +18,7 @@
 #include "ryu/ryu_parse.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -41,12 +42,25 @@
 #define DOUBLE_EXPONENT_BITS 11
 #define DOUBLE_EXPONENT_BIAS 1023
 
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_ARM64))
 #include <intrin.h>
 
 static inline uint32_t floor_log2(const uint64_t value) {
-  long index;
-  return _BitScanReverse64(&index, value) ? index : 64;
+  unsigned long index;
+  return _BitScanReverse64(&index, value) ? (uint32_t) index : 64;
+}
+
+#elif defined(_MSC_VER)
+// _BitScanReverse64 does not exist on 32-bit x86 MSVC (issue #242); scan
+// the two 32-bit halves separately instead.
+#include <intrin.h>
+
+static inline uint32_t floor_log2(const uint64_t value) {
+  unsigned long index;
+  if ((value >> 32) != 0) {
+    return _BitScanReverse(&index, (unsigned long) (value >> 32)) ? 32 + (uint32_t) index : 64;
+  }
+  return _BitScanReverse(&index, (unsigned long) value) ? (uint32_t) index : 64;
 }
 
 #else
@@ -68,8 +82,8 @@ static inline double int64Bits2Double(uint64_t bits) {
   return f;
 }
 
-enum Status s2d_n(const char * buffer, const int len, double * result) {
-  if (len == 0) {
+enum Status s2d_n(const char* buffer, const int len, double* result) {
+  if (len <= 0) {
     return INPUT_TOO_SHORT;
   }
   int m10digits = 0;
@@ -80,6 +94,7 @@ enum Status s2d_n(const char * buffer, const int len, double * result) {
   int32_t e10 = 0;
   bool signedM = false;
   bool signedE = false;
+  bool hasMantissaDigit = false;
   int i = 0;
   if (buffer[i] == '-') {
     signedM = true;
@@ -97,6 +112,7 @@ enum Status s2d_n(const char * buffer, const int len, double * result) {
     if ((c < '0') || (c > '9')) {
       break;
     }
+    hasMantissaDigit = true;
     if (m10digits >= 17) {
       return INPUT_TOO_LONG;
     }
@@ -105,12 +121,18 @@ enum Status s2d_n(const char * buffer, const int len, double * result) {
       m10digits++;
     }
   }
+  if (!hasMantissaDigit) {
+    return MALFORMED_INPUT;
+  }
   if (i < len && ((buffer[i] == 'e') || (buffer[i] == 'E'))) {
     eIndex = i;
     i++;
     if (i < len && ((buffer[i] == '-') || (buffer[i] == '+'))) {
       signedE = buffer[i] == '-';
       i++;
+    }
+    if (i == len) {
+      return MALFORMED_INPUT;
     }
     for (; i < len; i++) {
       char c = buffer[i];
@@ -140,7 +162,7 @@ enum Status s2d_n(const char * buffer, const int len, double * result) {
   }
 
 #ifdef RYU_DEBUG
-  printf("Input=%s\n", buffer);
+  printf("Input=%.*s\n", len, buffer);
   printf("m10digits = %d\n", m10digits);
   printf("e10digits = %d\n", e10digits);
   printf("m10 * 10^e10 = %" PRIu64 " * 10^%d\n", m10, e10);
@@ -231,7 +253,7 @@ enum Status s2d_n(const char * buffer, const int len, double * result) {
   printf("ieee_e2 = %d\n", ieee_e2);
   printf("shift = %d\n", shift);
 #endif
-  
+
   // We need to round up if the exact value is more than 0.5 above the value we computed. That's
   // equivalent to checking if the last removed bit was 1 and either the value was not just
   // trailing zeros or the result would otherwise be odd.
@@ -252,12 +274,16 @@ enum Status s2d_n(const char * buffer, const int len, double * result) {
     // Due to how the IEEE represents +/-Infinity, we don't need to check for overflow here.
     ieee_e2++;
   }
-  
-  uint64_t ieee = (((((uint64_t) signedM) << DOUBLE_EXPONENT_BITS) | (uint64_t)ieee_e2) << DOUBLE_MANTISSA_BITS) | ieee_m2;
+
+  uint64_t ieee = (((((uint64_t) signedM) << DOUBLE_EXPONENT_BITS) | (uint64_t) ieee_e2) << DOUBLE_MANTISSA_BITS) | ieee_m2;
   *result = int64Bits2Double(ieee);
   return SUCCESS;
 }
 
-enum Status s2d(const char * buffer, double * result) {
-  return s2d_n(buffer, strlen(buffer), result);
+enum Status s2d(const char* buffer, double* result) {
+  const size_t len = strlen(buffer);
+  if (len > (size_t) INT_MAX) {
+    return INPUT_TOO_LONG;
+  }
+  return s2d_n(buffer, (int) len, result);
 }

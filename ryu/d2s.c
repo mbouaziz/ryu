@@ -60,23 +60,23 @@ static inline uint32_t decimalLength17(const uint64_t v) {
   // The average output length is 16.38 digits, so we check high-to-low.
   // Function precondition: v is not an 18, 19, or 20-digit number.
   // (17 digits are sufficient for round-tripping.)
-  assert(v < 100000000000000000L);
-  if (v >= 10000000000000000L) { return 17; }
-  if (v >= 1000000000000000L) { return 16; }
-  if (v >= 100000000000000L) { return 15; }
-  if (v >= 10000000000000L) { return 14; }
-  if (v >= 1000000000000L) { return 13; }
-  if (v >= 100000000000L) { return 12; }
-  if (v >= 10000000000L) { return 11; }
-  if (v >= 1000000000L) { return 10; }
-  if (v >= 100000000L) { return 9; }
-  if (v >= 10000000L) { return 8; }
-  if (v >= 1000000L) { return 7; }
-  if (v >= 100000L) { return 6; }
-  if (v >= 10000L) { return 5; }
-  if (v >= 1000L) { return 4; }
-  if (v >= 100L) { return 3; }
-  if (v >= 10L) { return 2; }
+  assert(v < 100000000000000000ull);
+  if (v >= 10000000000000000ull) { return 17; }
+  if (v >= 1000000000000000ull) { return 16; }
+  if (v >= 100000000000000ull) { return 15; }
+  if (v >= 10000000000000ull) { return 14; }
+  if (v >= 1000000000000ull) { return 13; }
+  if (v >= 100000000000ull) { return 12; }
+  if (v >= 10000000000ull) { return 11; }
+  if (v >= 1000000000ull) { return 10; }
+  if (v >= 100000000ull) { return 9; }
+  if (v >= 10000000ull) { return 8; }
+  if (v >= 1000000ull) { return 7; }
+  if (v >= 100000ull) { return 6; }
+  if (v >= 10000ull) { return 5; }
+  if (v >= 1000ull) { return 4; }
+  if (v >= 100ull) { return 3; }
+  if (v >= 10ull) { return 2; }
   return 1;
 }
 
@@ -207,7 +207,7 @@ static inline floating_decimal_64 d2d(const uint64_t ieeeMantissa, const uint32_
   uint8_t lastRemovedDigit = 0;
   uint64_t output;
   // On average, we remove ~2 digits.
-  if (vmIsTrailingZeros || vrIsTrailingZeros) {
+  if (RYU_UNLIKELY(vmIsTrailingZeros || vrIsTrailingZeros)) {
     // General case, which happens rarely (~0.7%).
     for (;;) {
       const uint64_t vpDiv10 = div10(vp);
@@ -324,7 +324,7 @@ static inline int to_chars(const floating_decimal_64 v, const bool sign, char* c
 #ifdef RYU_DEBUG
   printf("DIGITS=%" PRIu64 "\n", v.mantissa);
   printf("OLEN=%u\n", olength);
-  printf("EXP=%u\n", v.exponent + olength);
+  printf("EXP=%d\n", v.exponent + (int32_t) olength);
 #endif
 
   // Print the decimal digits.
@@ -420,7 +420,7 @@ static inline int to_chars(const floating_decimal_64 v, const bool sign, char* c
 }
 
 static inline bool d2d_small_int(const uint64_t ieeeMantissa, const uint32_t ieeeExponent,
-  floating_decimal_64* const v) {
+                                 floating_decimal_64* const v) {
   const uint64_t m2 = (1ull << DOUBLE_MANTISSA_BITS) | ieeeMantissa;
   const int32_t e2 = (int32_t) ieeeExponent - DOUBLE_BIAS - DOUBLE_MANTISSA_BITS;
 
@@ -468,7 +468,7 @@ int d2s_buffered_n(double f, char* result) {
   const uint64_t ieeeMantissa = bits & ((1ull << DOUBLE_MANTISSA_BITS) - 1);
   const uint32_t ieeeExponent = (uint32_t) ((bits >> DOUBLE_MANTISSA_BITS) & ((1u << DOUBLE_EXPONENT_BITS) - 1));
   // Case distinction; exit early for the easy cases.
-  if (ieeeExponent == ((1u << DOUBLE_EXPONENT_BITS) - 1u) || (ieeeExponent == 0 && ieeeMantissa == 0)) {
+  if (RYU_UNLIKELY(ieeeExponent == ((1u << DOUBLE_EXPONENT_BITS) - 1u) || (ieeeExponent == 0 && ieeeMantissa == 0))) {
     return copy_special_str(result, ieeeSign, ieeeExponent, ieeeMantissa);
   }
 
@@ -503,7 +503,10 @@ void d2s_buffered(double f, char* result) {
 }
 
 char* d2s(double f) {
-  char* const result = (char*) malloc(25);
+  char* const result = (char*) malloc(RYU_D2S_BUFFER_SIZE);
+  if (result == NULL) {
+    return NULL;
+  }
   d2s_buffered(f, result);
   return result;
 }

@@ -20,17 +20,31 @@
 #include "ryu/ryu_parse.h"
 #include "third_party/gtest/gtest.h"
 
-#define EXPECT_S2D(a, b) { double value; EXPECT_EQ(SUCCESS, s2d(b, &value)); EXPECT_EQ(a, value); } while (0);
+#define EXPECT_S2D(a, b)                \
+  {                                     \
+    double value;                       \
+    EXPECT_EQ(SUCCESS, s2d(b, &value)); \
+    EXPECT_EQ(a, value);                \
+  }                                     \
+  while (0)                             \
+    ;
 
 TEST(S2dTest, BadInput) {
   double value;
   EXPECT_EQ(MALFORMED_INPUT, s2d("x", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("1..1", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("..", &value));
-  EXPECT_EQ(MALFORMED_INPUT, s2d("1..1", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("1ee1", &value));
   EXPECT_EQ(MALFORMED_INPUT, s2d("1e.1", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("-", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d(".", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("-.", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("e5", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("1e", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("1e+", &value));
+  EXPECT_EQ(MALFORMED_INPUT, s2d("1e-", &value));
   EXPECT_EQ(INPUT_TOO_SHORT, s2d("", &value));
+  EXPECT_EQ(INPUT_TOO_SHORT, s2d_n("1", -1, &value));
   EXPECT_EQ(INPUT_TOO_LONG, s2d("123456789012345678", &value));
   EXPECT_EQ(INPUT_TOO_LONG, s2d("1e12345", &value));
 }
@@ -96,4 +110,11 @@ TEST(S2dTest, Issue173) {
   EXPECT_S2D(2.2250738585072012e-308, "2.2250738585072012e-308");
   EXPECT_S2D(2.2250738585072013e-308, "2.2250738585072013e-308");
   EXPECT_S2D(2.2250738585072014e-308, "2.2250738585072014e-308");
+}
+
+TEST(S2dTest, NonNulTerminated) {
+  const char buf[3] = {'1', '.', '5'};
+  double value = 0.0;
+  EXPECT_EQ(SUCCESS, s2d_n(buf, 3, &value));
+  EXPECT_EQ(1.5, value);
 }

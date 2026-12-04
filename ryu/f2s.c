@@ -240,7 +240,7 @@ static inline int to_chars(const floating_decimal_32 v, const bool sign, char* c
 #ifdef RYU_DEBUG
   printf("DIGITS=%u\n", v.mantissa);
   printf("OLEN=%u\n", olength);
-  printf("EXP=%u\n", v.exponent + olength);
+  printf("EXP=%d\n", v.exponent + (int32_t) olength);
 #endif
 
   // Print the decimal digits.
@@ -323,7 +323,7 @@ int f2s_buffered_n(float f, char* result) {
   const uint32_t ieeeExponent = (bits >> FLOAT_MANTISSA_BITS) & ((1u << FLOAT_EXPONENT_BITS) - 1);
 
   // Case distinction; exit early for the easy cases.
-  if (ieeeExponent == ((1u << FLOAT_EXPONENT_BITS) - 1u) || (ieeeExponent == 0 && ieeeMantissa == 0)) {
+  if (RYU_UNLIKELY(ieeeExponent == ((1u << FLOAT_EXPONENT_BITS) - 1u) || (ieeeExponent == 0 && ieeeMantissa == 0))) {
     return copy_special_str(result, ieeeSign, ieeeExponent, ieeeMantissa);
   }
 
@@ -339,7 +339,10 @@ void f2s_buffered(float f, char* result) {
 }
 
 char* f2s(float f) {
-  char* const result = (char*) malloc(16);
+  char* const result = (char*) malloc(RYU_F2S_BUFFER_SIZE);
+  if (result == NULL) {
+    return NULL;
+  }
   f2s_buffered(f, result);
   return result;
 }

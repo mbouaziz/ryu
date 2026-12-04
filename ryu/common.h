@@ -26,6 +26,16 @@
 #define RYU_32_BIT_PLATFORM
 #endif
 
+// Branch prediction hints for cold/hot paths. Compilers that support
+// __builtin_expect use it; otherwise the macros are no-ops.
+#if defined(__GNUC__) || defined(__clang__)
+#define RYU_LIKELY(x) (__builtin_expect(!!(x), 1))
+#define RYU_UNLIKELY(x) (__builtin_expect(!!(x), 0))
+#else
+#define RYU_LIKELY(x) (x)
+#define RYU_UNLIKELY(x) (x)
+#endif
+
 // Returns the number of decimal digits in v, which must not contain more than 9 digits.
 static inline uint32_t decimalLength9(const uint32_t v) {
   // Function precondition: v is not a 10-digit number.
@@ -84,7 +94,7 @@ static inline uint32_t log10Pow5(const int32_t e) {
   return (((uint32_t) e) * 732923) >> 20;
 }
 
-static inline int copy_special_str(char * const result, const bool sign, const bool exponent, const bool mantissa) {
+static inline int copy_special_str(char* const result, const bool sign, const bool exponent, const bool mantissa) {
   if (mantissa) {
     memcpy(result, "NaN", 3);
     return 3;

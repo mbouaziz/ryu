@@ -15,7 +15,9 @@
 // is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
 // KIND, either express or implied.
 
+#include <float.h>
 #include <math.h>
+#include <string>
 
 #include "ryu/ryu_generic_128.h"
 #include "ryu/generic_128.h"
@@ -23,37 +25,33 @@
 
 // We only test a few entries - we could test the full table instead, but should we?
 static uint32_t EXACT_POW5_IDS[10] = {
-  1, 10, 55, 56, 300, 1000, 2345, 3210, 4968 - 3, 4968 - 1
-};
+    1, 10, 55, 56, 300, 1000, 2345, 3210, 4968 - 3, 4968 - 1};
 
 static uint64_t EXACT_POW5[10][4] = {
- {                    0u,                    0u,                    0u,    90071992547409920u },
- {                    0u,                    0u,                    0u,    83886080000000000u },
- {                    0u, 15708555500268290048u, 14699724349295723422u,   117549435082228750u },
- {                    0u,  5206161169240293376u,  4575641699882439235u,    73468396926392969u },
- {  2042133660145364371u,  9702060195405861314u,  6467325284806654637u,   107597969523956154u },
- { 15128847313296546509u, 11916317791371073891u,   788593023170869613u,   137108429762886488u },
- { 10998857860460266920u,   858411415306315808u, 12732466392391605111u,   136471991906002539u },
- {  5404652432687674341u, 18039986361557197657u,  2228774284272261859u,    94370442653226447u },
- { 15313487127299642753u,  9780770376910163681u, 15213531439620567348u,    93317108016191349u },
- {  7928436552078881485u,   723697829319983520u,   932817143438521969u,    72903990637649492u }
-};
+    {0u, 0u, 0u, 90071992547409920u},
+    {0u, 0u, 0u, 83886080000000000u},
+    {0u, 15708555500268290048u, 14699724349295723422u, 117549435082228750u},
+    {0u, 5206161169240293376u, 4575641699882439235u, 73468396926392969u},
+    {2042133660145364371u, 9702060195405861314u, 6467325284806654637u, 107597969523956154u},
+    {15128847313296546509u, 11916317791371073891u, 788593023170869613u, 137108429762886488u},
+    {10998857860460266920u, 858411415306315808u, 12732466392391605111u, 136471991906002539u},
+    {5404652432687674341u, 18039986361557197657u, 2228774284272261859u, 94370442653226447u},
+    {15313487127299642753u, 9780770376910163681u, 15213531439620567348u, 93317108016191349u},
+    {7928436552078881485u, 723697829319983520u, 932817143438521969u, 72903990637649492u}};
 
 static uint32_t EXACT_INV_POW5_IDS[9] = {
-  10, 55, 56, 300, 1000, 2345, 3210, 4897 - 3, 4897 - 1
-};
+    10, 55, 56, 300, 1000, 2345, 3210, 4897 - 3, 4897 - 1};
 
 static uint64_t EXACT_INV_POW5[10][4] = {
- { 13362655651931650467u,  3917988799323120213u,  9037289074543890586u,   123794003928538027u },
- {   983662216614650042u, 15516934687640009097u,  8839031818921249472u,    88342353238919216u },
- {  1573859546583440066u,  2691002611772552616u,  6763753280790178510u,   141347765182270746u },
- {  1607391579053635167u,   943946735193622172u, 10726301928680150504u,    96512915280967053u },
- {  7238603269427345471u, 17319296798264127544u, 14852913523241959878u,    75740009093741608u },
- {  2734564866961569744u, 13277212449690943834u, 17231454566843360565u,    76093223027199785u },
- {  5348945211244460332u, 14119936934335594321u, 15647307321253222579u,   110040743956546595u },
- {  2848579222248330872u, 15087265905644220040u,  4449739884766224405u,   100774177495370196u },
- {  1432572115632717323u,  9719393440895634811u,  3482057763655621045u,   128990947194073851u }
-};
+    {13362655651931650467u, 3917988799323120213u, 9037289074543890586u, 123794003928538027u},
+    {983662216614650042u, 15516934687640009097u, 8839031818921249472u, 88342353238919216u},
+    {1573859546583440066u, 2691002611772552616u, 6763753280790178510u, 141347765182270746u},
+    {1607391579053635167u, 943946735193622172u, 10726301928680150504u, 96512915280967053u},
+    {7238603269427345471u, 17319296798264127544u, 14852913523241959878u, 75740009093741608u},
+    {2734564866961569744u, 13277212449690943834u, 17231454566843360565u, 76093223027199785u},
+    {5348945211244460332u, 14119936934335594321u, 15647307321253222579u, 110040743956546595u},
+    {2848579222248330872u, 15087265905644220040u, 4449739884766224405u, 100774177495370196u},
+    {1432572115632717323u, 9719393440895634811u, 3482057763655621045u, 128990947194073851u}};
 
 TEST(Generic128Test, generic_computePow5) {
   for (int i = 0; i < 10; i++) {
@@ -78,35 +76,35 @@ TEST(Generic128Test, generic_computeInvPow5) {
 }
 
 TEST(Generic128Test, multipleOfPowerOf5) {
-  ASSERT_EQ(true,  multipleOfPowerOf5(1, 0));
+  ASSERT_EQ(true, multipleOfPowerOf5(1, 0));
   ASSERT_EQ(false, multipleOfPowerOf5(1, 1));
-  ASSERT_EQ(true,  multipleOfPowerOf5(5, 1));
-  ASSERT_EQ(true,  multipleOfPowerOf5(25, 2));
-  ASSERT_EQ(true,  multipleOfPowerOf5(75, 2));
-  ASSERT_EQ(true,  multipleOfPowerOf5(50, 2));
+  ASSERT_EQ(true, multipleOfPowerOf5(5, 1));
+  ASSERT_EQ(true, multipleOfPowerOf5(25, 2));
+  ASSERT_EQ(true, multipleOfPowerOf5(75, 2));
+  ASSERT_EQ(true, multipleOfPowerOf5(50, 2));
   ASSERT_EQ(false, multipleOfPowerOf5(51, 2));
   ASSERT_EQ(false, multipleOfPowerOf5(75, 4));
 }
 
 TEST(Generic128Test, multipleOfPowerOf2) {
-  ASSERT_EQ(true,  multipleOfPowerOf5(1, 0));
-  ASSERT_EQ(false, multipleOfPowerOf5(1, 1));
-  ASSERT_EQ(true,  multipleOfPowerOf2(2, 1));
-  ASSERT_EQ(true,  multipleOfPowerOf2(4, 2));
-  ASSERT_EQ(true,  multipleOfPowerOf2(8, 2));
-  ASSERT_EQ(true,  multipleOfPowerOf2(12, 2));
+  ASSERT_EQ(true, multipleOfPowerOf2(1, 0));
+  ASSERT_EQ(false, multipleOfPowerOf2(1, 1));
+  ASSERT_EQ(true, multipleOfPowerOf2(2, 1));
+  ASSERT_EQ(true, multipleOfPowerOf2(4, 2));
+  ASSERT_EQ(true, multipleOfPowerOf2(8, 2));
+  ASSERT_EQ(true, multipleOfPowerOf2(12, 2));
   ASSERT_EQ(false, multipleOfPowerOf2(13, 2));
   ASSERT_EQ(false, multipleOfPowerOf2(8, 4));
 }
 
 TEST(Generic128Test, mulShift) {
-  uint64_t m[4] = { 0, 0, 2, 0 };
+  uint64_t m[4] = {0, 0, 2, 0};
   ASSERT_EQ(1u, mulShift(1, m, 129));
   ASSERT_EQ(12345u, mulShift(12345, m, 129));
 }
 
 TEST(Generic128Test, mulShiftHuge) {
-  uint64_t m[4] = { 0, 0, 8, 0 };
+  uint64_t m[4] = {0, 0, 8, 0};
   uint128_t f = (((uint128_t) 123) << 64) | 321;
   ASSERT_EQ(f, mulShift(f, m, 131));
 }
@@ -165,7 +163,14 @@ static char* f2s(float f) {
   return result;
 }
 
-#define ASSERT_F2S(a, b) { char* result = f2s(b); ASSERT_STREQ(a, result); free(result); } while (0);
+#define ASSERT_F2S(a, b)     \
+  {                          \
+    char* result = f2s(b);   \
+    ASSERT_STREQ(a, result); \
+    free(result);            \
+  }                          \
+  while (0)                  \
+    ;
 
 static float int32Bits2Float(uint32_t bits) {
   float f;
@@ -237,6 +242,8 @@ TEST(Generic128Test, float_to_fd128) {
   ASSERT_F2S("1.234567E0", 1.234567f);
   ASSERT_F2S("1.2345678E0", 1.2345678f);
   ASSERT_F2S("1.23456735E-36", 1.23456735E-36f);
+  ASSERT_F2S("3.4359747E10", 3.4359747E10f);
+  ASSERT_F2S("4.4021187E12", 4.4021187E12f);
 }
 
 TEST(Generic128Test, direct_double_to_fd128) {
@@ -254,7 +261,14 @@ static char* d2s(double d) {
   return result;
 }
 
-#define ASSERT_D2S(a, b) { char* result = d2s(b); ASSERT_STREQ(a, result); free(result); } while (0);
+#define ASSERT_D2S(a, b)     \
+  {                          \
+    char* result = d2s(b);   \
+    ASSERT_STREQ(a, result); \
+    free(result);            \
+  }                          \
+  while (0)                  \
+    ;
 
 static double int64Bits2Double(uint64_t bits) {
   double f;
@@ -310,6 +324,18 @@ TEST(Generic128Test, double_to_fd128) {
   ASSERT_D2S("4.294967296E0", 4.294967296); // 2^32
   ASSERT_D2S("4.294967297E0", 4.294967297); // 2^32 + 1
   ASSERT_D2S("4.294967298E0", 4.294967298); // 2^32 + 2
+
+  ASSERT_D2S("2.3611832414352835E21", 2.3611832414352835E21);
+  ASSERT_D2S("2.4178516392736195E24", 2.4178516392736195E24);
+  ASSERT_D2S("1.9342813114725827E25", 1.9342813114725827E25);
+}
+
+TEST(Generic128Test, min_normal_mm_shift) {
+  char buffer[60];
+  const struct floating_decimal_128 v = generic_binary_to_decimal(((uint128_t) 1) << 4, 4, 5, false);
+  const int index = generic_to_chars(v, buffer);
+  buffer[index] = '\0';
+  ASSERT_STREQ("6E-5", buffer);
 }
 
 static char* l2s(long double d) {
@@ -320,13 +346,16 @@ static char* l2s(long double d) {
   return result;
 }
 
-#define ASSERT_L2S(a, b) { char* result = l2s(b); ASSERT_STREQ(a, result); free(result); } while (0);
+#define ASSERT_L2S(a, b)     \
+  {                          \
+    char* result = l2s(b);   \
+    ASSERT_STREQ(a, result); \
+    free(result);            \
+  }                          \
+  while (0)                  \
+    ;
 
 TEST(Generic128Test, long_double_to_fd128) {
-  if (sizeof(long double) != 10) {
-    // We're on an old version of gtest. Upgrade?
-    return;
-  }
   ASSERT_L2S("0E0", 0.0);
   ASSERT_L2S("-0E0", -0.0);
   ASSERT_L2S("1E0", 1.0);
@@ -336,7 +365,11 @@ TEST(Generic128Test, long_double_to_fd128) {
   ASSERT_L2S("-Infinity", -INFINITY);
 
   ASSERT_L2S("2.2250738585072014E-308", 2.2250738585072014E-308L);
+#if LDBL_MANT_DIG == 53
+  ASSERT_L2S("2.9802322387695312E-8", 2.98023223876953125E-8L);
+#else
   ASSERT_L2S("2.98023223876953125E-8", 2.98023223876953125E-8L);
+#endif
   ASSERT_L2S("-2.109808898695963E16", -2.109808898695963E16L);
   ASSERT_L2S("4.940656E-318", 4.940656E-318L);
   ASSERT_L2S("1.18575755E-316", 1.18575755E-316L);
@@ -348,10 +381,7 @@ TEST(Generic128Test, long_double_to_fd128) {
 }
 
 TEST(Generic128Test, regression_test_long_double) {
-  if (sizeof(long double) != 10) {
-    // We're on an old version of gtest. Upgrade?
-    return;
-  }
+#if LDBL_MANT_DIG == 64 && LDBL_MAX_EXP == 16384
   // The binary 80-bit representation of this number has a mantissa that is a
   // one followed by zeros. This is a special case, because the next lower
   // number is closer to X than the next higher number, so it is possible that
@@ -365,4 +395,26 @@ TEST(Generic128Test, regression_test_long_double) {
   // decimal representations.
   ASSERT_L2S("1.1016939579349708003E-4927", nextafterl(l, INFINITY));
   ASSERT_L2S("1.1016939579349708001E-4927", nextafterl(l, -INFINITY));
+#endif
+}
+
+TEST(Generic128Test, binary128) {
+  auto formatB128 = [](uint128_t bits) {
+    char buffer[60];
+    const struct floating_decimal_128 fd = generic_binary_to_decimal(bits, 112, 15, false);
+    const int n = generic_to_chars(fd, buffer);
+    buffer[n] = '\0';
+    return std::string(buffer);
+  };
+  const uint128_t one = 1;
+  ASSERT_EQ("0E0", formatB128(0));
+  ASSERT_EQ("-0E0", formatB128(one << 127));
+  ASSERT_EQ("6E-4966", formatB128(1));
+  ASSERT_EQ("3.362103143112093506262677817321752E-4932", formatB128((one << 112) - 1));
+  ASSERT_EQ("3.3621031431120935062626778173217526E-4932", formatB128(one << 112));
+  ASSERT_EQ("1E0", formatB128(((uint128_t) 16383) << 112));
+  ASSERT_EQ("1.189731495357231765085759326628007E4932", formatB128((((uint128_t) 0x7ffe) << 112) | ((one << 112) - 1)));
+  ASSERT_EQ("Infinity", formatB128(((uint128_t) 0x7fff) << 112));
+  ASSERT_EQ("-Infinity", formatB128(((uint128_t) 0xffff) << 112));
+  ASSERT_EQ("NaN", formatB128((((uint128_t) 0x7fff) << 112) | 1));
 }

@@ -2,7 +2,7 @@
 # the lib as a dependency in non-Bazel projects (e.g. CMake).
 # Contributed by @gritzko. Supported on a best-effort basis.
 
-SRC=d2fixed.c d2s.c f2s.c generic_128.c
+SRC=d2fixed.c d2s.c f2s.c s2d.c s2f.c generic_128.c
 
 OBJ = $(SRC:.c=.o)
 
@@ -27,14 +27,14 @@ install: libs
 	mkdir -p $(DESTDIR)$(PREFIX)/lib
 	mkdir -p $(DESTDIR)$(PREFIX)/include
 	cp $(ALIB) $(DESTDIR)$(PREFIX)/lib/$(ALIB)
-	cp ryu.h $(DESTDIR)$(PREFIX)/include/
+	cp ryu.h ryu_parse.h ryu_generic_128.h $(DESTDIR)$(PREFIX)/include/
 
 .PHONY: uninstall
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/lib/$(ALIB)
-	rm -f $(DESTDIR)$(PREFIX)/include/ryu.h
+	rm -f $(DESTDIR)$(PREFIX)/include/ryu.h $(DESTDIR)$(PREFIX)/include/ryu_parse.h $(DESTDIR)$(PREFIX)/include/ryu_generic_128.h
 
-TESTSRC=tests/common_test.cc tests/d2fixed_test.cc tests/d2s_intrinsics_test.cc tests/d2s_table_test.cc tests/d2s_test.cc tests/f2s_test.cc tests/generic_128_test.cc
+TESTSRC=tests/common_test.cc tests/d2fixed_test.cc tests/d2s_intrinsics_test.cc tests/d2s_table_test.cc tests/d2s_test.cc tests/f2s_test.cc tests/generic_128_test.cc tests/api_bounds_test.cc tests/s2d_test.cc tests/s2f_test.cc tests/roundtrip_test.cc
 
 TESTS = $(TESTSRC:.cc=.test)
 
