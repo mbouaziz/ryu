@@ -491,7 +491,7 @@ static inline uint128_t mulShift(const uint128_t m, const uint64_t* const mul, c
 }
 
 static inline uint32_t decimalLength(const uint128_t v) {
-  static uint128_t LARGEST_POW10 = (((uint128_t) 5421010862427522170ull) << 64) | 687399551400673280ull;
+  static const uint128_t LARGEST_POW10 = (((uint128_t) 5421010862427522170ull) << 64) | 687399551400673280ull;
   uint128_t p10 = LARGEST_POW10;
   for (uint32_t i = 39; i > 0; i--) {
     if (v >= p10) {
