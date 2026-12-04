@@ -41,12 +41,12 @@
 #define DOUBLE_EXPONENT_BITS 11
 #define DOUBLE_EXPONENT_BIAS 1023
 
-#if defined(_MSC_VER) && defined(_M_X64)
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_ARM64))
 #include <intrin.h>
 
 static inline uint32_t floor_log2(const uint64_t value) {
-  long index;
-  return _BitScanReverse64(&index, value) ? index : 64;
+  unsigned long index;
+  return _BitScanReverse64(&index, value) ? (uint32_t) index : 64;
 }
 
 #elif defined(_MSC_VER)
