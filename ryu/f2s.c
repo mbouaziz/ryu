@@ -240,7 +240,7 @@ static inline int to_chars(const floating_decimal_32 v, const bool sign, char* c
 #ifdef RYU_DEBUG
   printf("DIGITS=%u\n", v.mantissa);
   printf("OLEN=%u\n", olength);
-  printf("EXP=%u\n", v.exponent + olength);
+  printf("EXP=%d\n", v.exponent + (int32_t) olength);
 #endif
 
   // Print the decimal digits.

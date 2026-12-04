@@ -33,8 +33,10 @@
 #include <inttypes.h>
 #include <stdio.h>
 static char* s(uint128_t v) {
-  int len = decimalLength(v);
-  char* b = (char*) malloc((len + 1) * sizeof(char));
+  static char bufs[4][40];
+  static uint32_t slot = 0;
+  char* b = bufs[slot++ & 3];
+  int len = (int) decimalLength(v);
   for (int i = 0; i < len; i++) {
     const uint32_t c = (uint32_t) (v % 10);
     v /= 10;
@@ -322,7 +324,7 @@ int generic_to_chars(const struct floating_decimal_128 v, char* const result) {
 #ifdef RYU_DEBUG
   printf("DIGITS=%s\n", s(v.mantissa));
   printf("OLEN=%u\n", olength);
-  printf("EXP=%u\n", v.exponent + olength);
+  printf("EXP=%d\n", v.exponent + (int32_t) olength);
 #endif
 
   for (uint32_t i = 0; i < olength - 1; ++i) {
