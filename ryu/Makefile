@@ -27,12 +27,12 @@ install: libs
 	mkdir -p $(DESTDIR)$(PREFIX)/lib
 	mkdir -p $(DESTDIR)$(PREFIX)/include
 	cp $(ALIB) $(DESTDIR)$(PREFIX)/lib/$(ALIB)
-	cp ryu.h $(DESTDIR)$(PREFIX)/include/
+	cp ryu.h ryu_parse.h ryu_generic_128.h $(DESTDIR)$(PREFIX)/include/
 
 .PHONY: uninstall
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/lib/$(ALIB)
-	rm -f $(DESTDIR)$(PREFIX)/include/ryu.h
+	rm -f $(DESTDIR)$(PREFIX)/include/ryu.h $(DESTDIR)$(PREFIX)/include/ryu_parse.h $(DESTDIR)$(PREFIX)/include/ryu_generic_128.h
 
 TESTSRC=tests/common_test.cc tests/d2fixed_test.cc tests/d2s_intrinsics_test.cc tests/d2s_table_test.cc tests/d2s_test.cc tests/f2s_test.cc tests/generic_128_test.cc tests/api_bounds_test.cc tests/s2d_test.cc tests/s2f_test.cc
 

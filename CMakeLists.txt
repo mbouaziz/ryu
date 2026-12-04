@@ -24,7 +24,7 @@ target_include_directories(ryu PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_D
 add_library(ryu::ryu ALIAS ryu)
 
 # Specify what to install if using CMake to install ryu.
-install(TARGETS ryu LIBRARY)
+install(TARGETS ryu ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES ryu/ryu.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ryu)
 
 # ryu_parse library (string to float parsing)
@@ -43,7 +43,7 @@ target_include_directories(ryu_parse PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SO
 
 add_library(ryu::ryu_parse ALIAS ryu_parse)
 
-install(TARGETS ryu_parse LIBRARY)
+install(TARGETS ryu_parse ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES ryu/ryu_parse.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ryu)
 
 
@@ -62,7 +62,7 @@ if ("${CMAKE_C_COMPILER_ID}" MATCHES "Clang"
 
     add_library(ryu::generic_128 ALIAS generic_128)
 
-    install(TARGETS generic_128 LIBRARY)
+    install(TARGETS generic_128 ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
     install(FILES ryu/ryu_generic_128.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ryu)
 
     set(RYU_GENERIC_128_AVAILABLE ON CACHE BOOL "generic_128 available." FORCE)
