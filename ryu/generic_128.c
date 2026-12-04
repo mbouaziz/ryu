@@ -223,12 +223,12 @@ struct floating_decimal_128 generic_binary_to_decimal(
         --vp;
       }
     } else if (q < 127) { // TODO(ulfjack): Use a tighter bound here.
-      // We need to compute min(ntz(mv), pow5Factor(mv) - e2) >= q-1
-      // <=> ntz(mv) >= q-1  &&  pow5Factor(mv) - e2 >= q-1
-      // <=> ntz(mv) >= q-1    (e2 is negative and -e2 >= q)
-      // <=> (mv & ((1 << (q-1)) - 1)) == 0
+      // We need to compute min(ntz(mv), pow5Factor(mv) - e2) >= q
+      // <=> ntz(mv) >= q  &&  pow5Factor(mv) - e2 >= q
+      // <=> ntz(mv) >= q    (e2 is negative and -e2 >= q)
+      // <=> (mv & ((1 << q) - 1)) == 0
       // We also need to make sure that the left shift does not overflow.
-      vrIsTrailingZeros = multipleOfPowerOf2(mv, q - 1);
+      vrIsTrailingZeros = multipleOfPowerOf2(mv, q);
 #ifdef RYU_DEBUG
       printf("vr is trailing zeros=%s\n", vrIsTrailingZeros ? "true" : "false");
 #endif
