@@ -112,3 +112,10 @@ TEST(S2dTest, Issue173) {
   EXPECT_S2D(2.2250738585072013e-308, "2.2250738585072013e-308");
   EXPECT_S2D(2.2250738585072014e-308, "2.2250738585072014e-308");
 }
+
+TEST(S2dTest, NonNulTerminated) {
+  const char buf[3] = {'1', '.', '5'};
+  double value = 0.0;
+  EXPECT_EQ(SUCCESS, s2d_n(buf, 3, &value));
+  EXPECT_EQ(1.5, value);
+}

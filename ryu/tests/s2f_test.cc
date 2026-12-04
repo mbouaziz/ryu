@@ -75,3 +75,10 @@ TEST(S2fTest, TrailingZeros) {
   EXPECT_S2F(50000004.0f, "50000002.5");
   EXPECT_S2F(99999992.0f, "99999989.5");
 }
+
+TEST(S2fTest, NonNulTerminated) {
+  const char buf[3] = {'1', '.', '5'};
+  float value = 0.0f;
+  EXPECT_EQ(SUCCESS, s2f_n(buf, 3, &value));
+  EXPECT_EQ(1.5f, value);
+}
